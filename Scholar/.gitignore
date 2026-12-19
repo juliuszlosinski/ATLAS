@@ -1,5 +1,7 @@
+venv/
 .venv/
 __pycache__/
-data/pdf/
-data/qdrant/
-data/bm25.pkl
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+data/

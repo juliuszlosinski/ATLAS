@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <title>ATLAS Scholar: robot nad otwartą książką z lupą</title>
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0 L0 0 0 20" fill="none" stroke="#3B82F6" stroke-opacity=".18" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="400" height="400" rx="40" fill="#071A33"/>
+  <rect width="400" height="400" rx="40" fill="url(#grid)"/>
+  <!-- robot -->
+  <line x1="200" y1="58" x2="200" y2="42" stroke="#60A5FA" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="200" cy="38" r="8" fill="#22D3EE"/>
+  <rect x="134" y="80" width="12" height="28" rx="5" fill="#3B82F6"/>
+  <rect x="254" y="80" width="12" height="28" rx="5" fill="#3B82F6"/>
+  <rect x="142" y="58" width="116" height="78" rx="22" fill="#0A2540" stroke="#3B82F6" stroke-width="4"/>
+  <rect x="160" y="80" width="80" height="34" rx="17" fill="#2563EB"/>
+  <circle cx="183" cy="97" r="7.5" fill="#E0F2FE"/>
+  <circle cx="217" cy="97" r="7.5" fill="#E0F2FE"/>
+  <!-- open book -->
+  <path d="M200 168 C170 152 122 150 88 160 L88 262 C122 252 170 254 200 270 Z" fill="#0E3268" stroke="#3B82F6" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M200 168 C230 152 278 150 312 160 L312 262 C278 252 230 254 200 270 Z" fill="#0B2A55" stroke="#3B82F6" stroke-width="4" stroke-linejoin="round"/>
+  <g stroke="#60A5FA" stroke-width="5" stroke-linecap="round" opacity=".75">
+    <path d="M108 184 C135 178 160 179 182 187"/>
+    <path d="M108 206 C135 200 160 201 182 209"/>
+    <path d="M108 228 C130 223 150 224 166 230"/>
+  </g>
+  <g stroke="#22D3EE" stroke-width="5" stroke-linecap="round" opacity=".7">
+    <path d="M218 187 C240 179 265 178 292 184"/>
+    <path d="M218 209 C236 203 252 201 268 202"/>
+  </g>
+  <!-- magnifier -->
+  <circle cx="264" cy="226" r="26" fill="#071A33" fill-opacity=".55" stroke="#22D3EE" stroke-width="6"/>
+  <line x1="283" y1="245" x2="306" y2="268" stroke="#22D3EE" stroke-width="9" stroke-linecap="round"/>
+  <text x="200" y="334" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="10" fill="#FFFFFF">ATLAS</text>
+  <text x="200" y="366" text-anchor="middle" font-family="Consolas, monospace" font-size="17" font-weight="700" letter-spacing="7" fill="#22D3EE">SCHOLAR</text>
+</svg>

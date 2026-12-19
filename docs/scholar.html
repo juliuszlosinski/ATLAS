@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATLAS Scholar</title>
+  <meta name="description" content="ATLAS Scholar: agentowy RAG po publikacjach naukowych. Agent w LangGraph ocenia fragmenty, szuka ponownie i sprawdza odpowiedź. Lokalnie, przez Ollamę.">
+  <link rel="icon" href="img/scholar_logo.svg" type="image/svg+xml">
+  <!-- link preview (LinkedIn, Facebook, Messenger, X) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ATLAS">
+  <meta property="og:locale" content="pl_PL">
+  <meta property="og:title" content="ATLAS Scholar">
+  <meta property="og:description" content="Agentowy RAG po publikacjach naukowych: LangGraph, wyszukiwanie hybrydowe, kontrola odpowiedzi. Lokalnie, przez Ollamę.">
+  <meta property="og:url" content="https://atlas.juliuszlosinski.com/scholar.html">
+  <meta property="og:image" content="https://atlas.juliuszlosinski.com/img/og_scholar.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ATLAS Scholar">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://atlas.juliuszlosinski.com/scholar.html">
+  <link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="nav">
+    <a class="brand" href="index.html"><img src="img/atlas_icon.svg" alt="">ATLAS</a>
+    <div class="links">
+      <a class="home" href="https://juliuszlosinski.com/">Portfolio</a>
+      <a href="mapa.html">Mapa</a>
+      <a href="flashcards.html">Flashcards</a>
+      <a class="active" href="scholar.html">Scholar</a>
+      <a href="#architektura">Architektura</a>
+      <a href="#agent">Agent</a>
+      <a href="#start">Uruchomienie</a>
+      <a href="https://github.com/juliuszlosinski/ATLAS/tree/main/Scholar">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <div class="kicker">// ATLAS · projekt 02 · agentowy RAG</div>
+      <h1>ATLAS: <span class="hl">Scholar</span></h1>
+      <p class="lead">Asystent, który odpowiada na pytania o zbiór publikacji naukowych w PDF i każde twierdzenie
+        opiera na konkretnym fragmencie z numerem strony. Agent w LangGraph sam ocenia, czy znalazł dobre fragmenty,
+        w razie potrzeby szuka ponownie, sprawdza własną odpowiedź, a gdy odpowiedzi w dokumentach nie ma, mówi to wprost.
+        Działa w całości lokalnie, na modelach w Ollamie.</p>
+      <ul class="tags">
+        <li>Python</li><li>LangGraph</li><li>Qdrant</li><li>BM25 + RRF</li><li>Ollama</li><li>Pydantic</li><li>Streamlit</li>
+      </ul>
+      <a class="btn" href="#start">Uruchom u siebie</a>
+      <a class="btn ghost" href="https://github.com/juliuszlosinski/ATLAS/tree/main/Scholar">Kod źródłowy</a>
+    </div>
+    <img class="logo" src="img/scholar_logo.svg" alt="Logo ATLAS Scholar: robot nad otwartą książką z lupą">
+  </header>
+
+  <section>
+    <div class="shots">
+      <figure class="shot"><img src="img/scholar_app.png" alt="Aplikacja ATLAS Scholar: pytanie o CRAG, odpowiedź z cytatami, wynik kontroli i panel z dokumentami w bazie"></figure>
+      <figure class="shot"><img src="img/scholar_app_sources.png" alt="Rozwinięte źródła z numerem strony i kroki agenta: retrieve, grade, generate, check"></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Funkcje</h2>
+    <p class="sub">Różnica względem zwykłego RAG: agent podejmuje decyzje na podstawie tego, co znalazł, zamiast zawsze wykonywać te same kroki.</p>
+    <div class="grid">
+      <div class="card"><h3>Cytaty ze stroną</h3><p>Każde twierdzenie ma numer źródła, a pod odpowiedzią widać plik i stronę PDF, z której pochodzi.</p></div>
+      <div class="card"><h3>Wyszukiwanie hybrydowe</h3><p>BM25 łapie dokładne słowa i skróty, wektory bge-m3 łapią znaczenie. Oba rankingi łączy metoda RRF.</p></div>
+      <div class="card"><h3>Ocena fragmentów</h3><p>Mały model sprawdza każdy znaleziony fragment i odrzuca nietrafne, zanim trafią do odpowiedzi.</p></div>
+      <div class="card"><h3>Ponowne wyszukiwanie</h3><p>Gdy nic nie pasuje, agent przepisuje pytanie na lepsze zapytanie, np. polskie na angielskie słowa kluczowe.</p></div>
+      <div class="card"><h3>Kontrola odpowiedzi</h3><p>Węzeł <code>check</code> porównuje odpowiedź ze źródłami i wykrywa twierdzenia bez pokrycia (halucynacje).</p></div>
+      <div class="card"><h3>Uczciwa odmowa</h3><p>Pytanie spoza dokumentów kończy się zdaniem „Nie znalazłem odpowiedzi w dokumentach” zamiast zmyślania.</p></div>
+    </div>
+  </section>
+
+  <section id="architektura">
+    <h2>Architektura</h2>
+    <p class="sub">Indeksowanie (<code>ingest.py</code>) zamienia PDF-y na fragmenty, wektory w Qdrant i indeks BM25.
+      Interfejs (<code>app.py</code>) przekazuje pytanie agentowi (<code>graph.py</code>), który korzysta z wyszukiwarki
+      (<code>retriever.py</code>) i modeli w Ollamie.</p>
+    <figure>
+      <div class="diagram"><img src="img/scholar_architektura.svg" alt="Diagram architektury: interfejs, agent, wyszukiwarka, dane, indeksowanie, ewaluacja i modele w Ollamie"></div>
+      <figcaption>Rys. 1. Architektura: interfejs, agent w LangGraph, wyszukiwanie hybrydowe, lokalne dane i modele w Ollamie.</figcaption>
+    </figure>
+    <br>
+    <div class="split">
+      <ul class="check">
+        <li><strong>Fragmenty:</strong> każda strona PDF jest cięta osobno na kawałki do 800 znaków z zakładką 150, więc numer strony w cytacie jest zawsze prawdziwy.</li>
+        <li><strong>Wektory:</strong> <code>bge-m3</code> (1024 wymiary, wielojęzyczny) w lokalnej bazie Qdrant. Polskie pytanie znajduje angielski fragment.</li>
+        <li><strong>Słowa kluczowe:</strong> indeks BM25 (<code>rank_bm25</code>) dla skrótów i nazw własnych, np. CRAG, ALFWorld.</li>
+      </ul>
+      <ul class="check">
+        <li><strong>Fuzja RRF:</strong> każda wyszukiwarka daje 20 kandydatów, a Reciprocal Rank Fusion łączy rankingi po pozycjach i zwraca 6 najlepszych.</li>
+        <li><strong>Dwa modele:</strong> <code>qwen2.5:7b</code> pisze odpowiedzi, szybszy <code>qwen2.5:3b</code> ocenia, przepisuje i sprawdza.</li>
+        <li><strong>Ustrukturyzowane wyjście:</strong> decyzje modeli to obiekty Pydantic wymuszone schematem JSON, np. <code>{"relevant": true}</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="agent">
+    <h2>Graf agenta</h2>
+    <p class="sub">Agent to graf LangGraph: węzły to kroki, krawędzie warunkowe to decyzje w kodzie, a stan (<code>AgentState</code>)
+      przechodzi przez wszystkie węzły. Dwie pętle mają limity, więc agent zawsze się kończy.</p>
+    <figure>
+      <div class="diagram"><img src="img/scholar_graf.svg" alt="Graf agenta: retrieve, grade, rewrite, generate i check z dwiema pętlami"></div>
+      <figcaption>Rys. 2. Graf agenta: pętla wyszukiwania (rewrite, retrieve) i pętla poprawiania odpowiedzi (check, generate).</figcaption>
+    </figure>
+    <br>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Węzeł</th><th>Co robi</th><th>Model</th></tr>
+        <tr><td><code>retrieve</code></td><td>wyszukiwanie hybrydowe dla bieżącego zapytania, 6 fragmentów</td><td>bge-m3 (embedding pytania)</td></tr>
+        <tr><td><code>grade</code></td><td>ocenia każdy fragment i zostawia tylko trafne</td><td>qwen2.5:3b, JSON</td></tr>
+        <tr><td><code>rewrite</code></td><td>gdy nic nie pasuje: krótkie zapytanie po angielsku i ponowne wyszukiwanie (najwyżej 2 wyszukiwania)</td><td>qwen2.5:3b, JSON</td></tr>
+        <tr><td><code>generate</code></td><td>odpowiedź z cytatami [1], [2] tylko z trafnych fragmentów; bez fragmentów od razu odmowa</td><td>qwen2.5:7b</td></tr>
+        <tr><td><code>check</code></td><td>czy twierdzenia mają pokrycie w źródłach; jeśli nie, odpowiedź jest pisana ponownie (najwyżej 2 próby)</td><td>qwen2.5:3b, JSON</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Przykład działania</h2>
+    <p class="sub">Ślad kroków agenta z prawdziwego uruchomienia na pięciu publikacjach (RAG, Self-RAG, CRAG, ReAct, RAGAS).
+      W aplikacji ten sam ślad jest widoczny w sekcji „Kroki agenta”.</p>
+    <div class="split">
+<pre><code><span class="c"># pytanie z odpowiedzią w źródłach</span>
+python graph.py How does CRAG evaluate
+                retrieved documents?
+
+ - retrieve: '...' -&gt; 6 fragm.
+ - grade: 6/6 trafnych
+ - generate
+ - check: OK
+
+CRAG evaluates retrieved documents using a
+lightweight retrieval evaluator [1, 2, 4]...</code></pre>
+<pre><code><span class="c"># pytanie spoza dokumentów</span>
+python graph.py Who won the 2022
+                FIFA World Cup?
+
+ - retrieve: '...' -&gt; 6 fragm.
+ - grade: 0/6 trafnych
+ - rewrite: '2022 FIFA World Cup winner'
+ - retrieve: '...' -&gt; 6 fragm.
+ - grade: 0/6 trafnych
+ - generate
+ - check: -
+
+Nie znalazłem odpowiedzi w dokumentach.</code></pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>Zwykły RAG a agentowy RAG</h2>
+    <p class="sub">Projekt zawiera oba warianty: <code>baseline.py</code> (zwykły RAG) i <code>graph.py</code> (agent), żeby dało się je porównać na tych samych pytaniach.</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th></th><th>Zwykły RAG</th><th>Agentowy RAG (Scholar)</th></tr>
+        <tr><td>Wyszukiwanie</td><td>zawsze raz</td><td>raz albo dwa razy, z przepisanym zapytaniem</td></tr>
+        <tr><td>Nietrafne fragmenty</td><td>trafiają do odpowiedzi</td><td>odrzucane przez <code>grade</code></td></tr>
+        <tr><td>Pytanie spoza dokumentów</td><td>zależy od tego, czy model sam zauważy</td><td>odmowa po dwóch nieudanych wyszukiwaniach</td></tr>
+        <tr><td>Halucynacje</td><td>niewykrywane</td><td>wykrywane przez <code>check</code>, odpowiedź pisana ponownie</td></tr>
+        <tr><td>Czas odpowiedzi</td><td>krótszy</td><td>dłuższy: dodatkowe wywołania małego modelu</td></tr>
+      </table>
+    </div>
+    <p class="sub">Ewaluacja w liczbach (<code>evaluate.py</code>: trafność źródeł, zgodność ze źródłami i czas dla obu wariantów) jest w przygotowaniu.</p>
+  </section>
+
+  <section>
+    <h2>Technologie</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Technologia</th><th>Rola w projekcie</th></tr>
+        <tr><td>Python 3.11+</td><td>cały projekt, kod zgodny z PEP 8, sprawdzany przez ruff</td></tr>
+        <tr><td>PyMuPDF</td><td>tekst z PDF strona po stronie, normalizacja znaków</td></tr>
+        <tr><td>Ollama</td><td>lokalne modele: bez kluczy API, bez opłat, dane nie opuszczają komputera</td></tr>
+        <tr><td>Qdrant (tryb lokalny)</td><td>baza wektorowa w folderze <code>data/qdrant</code>, bez serwera</td></tr>
+        <tr><td>rank_bm25</td><td>wyszukiwanie po słowach kluczowych</td></tr>
+        <tr><td>LangGraph</td><td>agent jako graf: stan, węzły, krawędzie warunkowe i pętle</td></tr>
+        <tr><td>Pydantic</td><td>schematy odpowiedzi modeli (structured outputs) i ich walidacja</td></tr>
+        <tr><td>Streamlit</td><td>interfejs: pytanie, odpowiedź, wynik kontroli, źródła i kroki agenta</td></tr>
+        <tr><td>pytest, ruff</td><td>testy z atrapami modeli (bez Ollamy, kilka sekund) i kontrola stylu</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Modele</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Model</th><th>Rola</th><th>Rozmiar</th></tr>
+        <tr><td><code>qwen2.5:7b</code></td><td>pisze odpowiedzi z cytatami</td><td>4,7 GB</td></tr>
+        <tr><td><code>qwen2.5:3b</code></td><td>sędzia: ocenia fragmenty, przepisuje zapytanie, sprawdza odpowiedź</td><td>1,9 GB</td></tr>
+        <tr><td><code>bge-m3</code></td><td>embeddingi (1024 wymiary), wielojęzyczny</td><td>1,2 GB</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="start">
+    <h2>Uruchomienie</h2>
+    <p class="sub">Wymagania: Python 3.11 lub nowszy i <a href="https://ollama.com">Ollama</a>. Komendy dla Windows; na Linuksie i macOS
+      środowisko aktywujesz przez <code>source .venv/bin/activate</code>.</p>
+<pre><code><span class="c"># 1. kod</span>
+git clone https://github.com/juliuszlosinski/ATLAS.git
+cd ATLAS/Scholar
+
+<span class="c"># 2. modele (raz)</span>
+ollama pull qwen2.5:7b
+ollama pull qwen2.5:3b
+ollama pull bge-m3
+
+<span class="c"># 3. środowisko i biblioteki (raz)</span>
+python -m venv .venv
+.venv\Scripts\activate
+pip install -e ".[dev]"
+
+<span class="c"># 4. dokumenty: pliki PDF do folderu data\pdf, potem indeksowanie</span>
+python ingest.py
+
+<span class="c"># 5. aplikacja</span>
+streamlit run app.py
+
+<span class="c"># w terminalu: agent albo zwykły RAG dla jednego pytania</span>
+python graph.py What are reflection tokens?
+python baseline.py What are reflection tokens?
+
+<span class="c"># testy (bez modeli, z atrapami) i styl kodu</span>
+pytest
+ruff check .</code></pre>
+  </section>
+
+  <section>
+    <h2>Struktura projektu</h2>
+<pre><code>Scholar/
+├── data/               <span class="c">dokumenty PDF i indeksy (poza repozytorium)</span>
+├── tests/              <span class="c">testy pytest z atrapami modeli</span>
+├── app.py              <span class="c">interfejs Streamlit</span>
+├── baseline.py         <span class="c">zwykły RAG do porównania</span>
+├── config.py           <span class="c">ścieżki, modele i parametry</span>
+├── graph.py            <span class="c">agent w LangGraph</span>
+├── ingest.py           <span class="c">PDF: fragmenty, wektory, indeks BM25</span>
+├── llm.py              <span class="c">rozmowa z modelami: tekst i JSON</span>
+├── prompts.py          <span class="c">prompty i schematy Pydantic</span>
+├── retriever.py        <span class="c">wyszukiwanie hybrydowe z RRF</span>
+└── pyproject.toml      <span class="c">zależności, ruff, pytest</span></code></pre>
+  </section>
+
+  <footer>
+    <span>ATLAS Scholar · część portfolio <a href="index.html">ATLAS</a></span>
+    <span>Juliusz Łosiński · <a href="https://github.com/juliuszlosinski">github.com/juliuszlosinski</a></span>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,34 @@
+[project]
+name = "atlas-scholar"
+version = "0.1.0"
+description = "ATLAS Scholar: agentowy RAG po publikacjach naukowych"
+requires-python = ">=3.11"
+dependencies = [
+    "pymupdf>=1.24",
+    "qdrant-client>=1.10",
+    "rank-bm25>=0.2",
+    "ollama>=0.4",
+    "pydantic>=2.6",
+    "langgraph>=0.2",
+    "streamlit>=1.35",
+]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.6", "pytest>=8"]
+
+[tool.ruff]
+line-length = 79
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "D", "UP", "B"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
