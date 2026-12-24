@@ -1,0 +1,14 @@
+[
+  {"question": "What are reflection tokens in Self-RAG?", "source": "self_rag"},
+  {"question": "How does Self-RAG decide when to retrieve?", "source": "self_rag"},
+  {"question": "How does Corrective RAG evaluate retrieved documents?", "source": "crag"},
+  {"question": "What actions can the CRAG retrieval evaluator trigger?", "source": "crag"},
+  {"question": "How does ReAct combine reasoning and acting?", "source": "react"},
+  {"question": "On which tasks was ReAct evaluated?", "source": "react"},
+  {"question": "What are the two main components of the RAG model?", "source": "rag"},
+  {"question": "What is the difference between RAG-Sequence and RAG-Token?", "source": "rag"},
+  {"question": "Which metrics does RAGAS propose?", "source": "ragas"},
+  {"question": "How does RAGAS measure faithfulness?", "source": "ragas"},
+  {"question": "Czym różni się Self-RAG od CRAG?", "source": "self_rag"},
+  {"question": "Who won the 2022 FIFA World Cup?", "source": null}
+]
