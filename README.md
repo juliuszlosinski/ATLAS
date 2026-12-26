@@ -14,14 +14,19 @@ Każdy projekt ATLAS to osobny folder z kodem, testami i instrukcją uruchomieni
 | Projekt | Opis | Technologie | Status |
 |---|---|---|---|
 | [ATLAS Flashcards](Flashcards/) | Fiszki do nauki z własnych materiałów, generowane lokalnym modelem. Ocena jakości przez LLM-as-judge, wyjaśnienia z RAG, eksport do Anki. | Python, Streamlit, Ollama, Pydantic, RAG | gotowy |
+| [ATLAS Scholar](Scholar/) | Agentowy RAG po publikacjach naukowych: ocena fragmentów, ponowne wyszukiwanie, kontrola odpowiedzi, cytaty ze stroną PDF. | Python, LangGraph, Qdrant, BM25, Ollama, Pydantic, Streamlit | gotowy |
 
 ![ATLAS Flashcards](docs/img/app_generator.png)
+
+![ATLAS Scholar](docs/img/scholar_app.png)
 
 ## Struktura repozytorium
 
 ```
 ATLAS/
   Flashcards/   projekt 01: generator fiszek (Streamlit + Ollama)
+  Scholar/      projekt 02: agentowy RAG (LangGraph + Qdrant + Ollama)
+  Toolsmith/    projekt 03: poradnik i architektura (w przygotowaniu)
   docs/         strona GitHub Pages: portfolio i opisy projektów
 ```
 

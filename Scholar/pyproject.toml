@@ -16,6 +16,14 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["ruff>=0.6", "pytest>=8"]
 
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+# aplikacja, a nie biblioteka: instalujemy same zależności
+[tool.setuptools]
+py-modules = []
+
 [tool.ruff]
 line-length = 79
 target-version = "py311"

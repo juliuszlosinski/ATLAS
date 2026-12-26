@@ -15,17 +15,19 @@ from retriever import Retriever
 
 QUESTIONS_PATH = ROOT / "evaluation" / "questions.json"
 RESULTS_PATH = ROOT / "evaluation" / "results.csv"
+FIELDS = ["variant", "question", "correct", "grounded", "seconds", "answer"]
 
 
 def is_correct(expected: str | None, text: str, chunks: list[Chunk]) -> bool:
-    """Trafiony dokument źródłowy albo odmowa, gdy odpowiedzi nie ma."""
+    """Odpowiedź z właściwej publikacji albo odmowa, gdy odpowiedzi nie ma."""
+    refused = NO_ANSWER in text
     if expected is None:
-        return NO_ANSWER in text
-    return any(chunk.source == expected for chunk in chunks)
+        return refused
+    return not refused and any(chunk.source == expected for chunk in chunks)
 
 
 def is_grounded(text: str, chunks: list[Chunk]) -> bool:
-    """Ta sama kontrola co w agencie, użyta jako sędzia dla obu wariantów."""
+    """Ta sama kontrola co w agencie, użyta jako sędzia dla zwykłego RAG."""
     if not chunks or NO_ANSWER in text:
         return True
     verdict = ask_structured(
@@ -36,43 +38,65 @@ def is_grounded(text: str, chunks: list[Chunk]) -> bool:
     return verdict.grounded
 
 
-def evaluate(path: Path = QUESTIONS_PATH) -> list[dict]:
-    """Zadaje każde pytanie obu wariantom i zbiera wyniki."""
+def load_results(path: Path = RESULTS_PATH) -> list[dict]:
+    """Wczytuje zapisane wyniki, żeby nie powtarzać gotowych pytań."""
+    if not path.exists():
+        return []
+    with path.open(newline="", encoding="utf-8") as file:
+        return [
+            {
+                **row,
+                "correct": row["correct"] == "True",
+                "grounded": row["grounded"] == "True",
+                "seconds": float(row["seconds"]),
+            }
+            for row in csv.DictReader(file)
+        ]
+
+
+def save_result(row: dict, path: Path = RESULTS_PATH) -> None:
+    """Dopisuje jeden wynik od razu, żeby przerwanie nic nie zgubiło."""
+    is_new = not path.exists()
+    with path.open("a", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=FIELDS)
+        if is_new:
+            writer.writeheader()
+        writer.writerow(row)
+
+
+def evaluate(path: Path = QUESTIONS_PATH) -> None:
+    """Zadaje brakujące pytania obu wariantom i zapisuje wyniki."""
     questions = json.loads(path.read_text(encoding="utf-8"))
+    done = {(row["variant"], row["question"]) for row in load_results()}
     retriever = Retriever()
     agent = build_agent(retriever)
-    rows = []
     for item in questions:
         question, expected = item["question"], item["source"]
-
-        started = time.perf_counter()
-        text, chunks = baseline_answer(question, retriever)
-        rows.append(
-            {
-                "variant": "baseline",
-                "question": question,
-                "correct": is_correct(expected, text, chunks),
-                "grounded": is_grounded(text, chunks),
-                "seconds": round(time.perf_counter() - started, 1),
-            }
-        )
-
-        started = time.perf_counter()
-        state = run(question, agent)
-        rows.append(
-            {
-                "variant": "agent",
-                "question": question,
-                "correct": is_correct(
-                    expected, state["answer"], state["documents"]
-                ),
-                "grounded": state["grounded"],
-                "seconds": round(time.perf_counter() - started, 1),
-            }
-        )
-        print(f"  {question[:60]}")
+        for variant in ("baseline", "agent"):
+            if (variant, question) in done:
+                continue
+            started = time.perf_counter()
+            if variant == "baseline":
+                text, chunks = baseline_answer(question, retriever)
+                seconds = time.perf_counter() - started
+                grounded = is_grounded(text, chunks)
+            else:
+                state = run(question, agent)
+                seconds = time.perf_counter() - started
+                text, chunks = state["answer"], state["documents"]
+                grounded = state["grounded"]
+            save_result(
+                {
+                    "variant": variant,
+                    "question": question,
+                    "correct": is_correct(expected, text, chunks),
+                    "grounded": grounded,
+                    "seconds": round(seconds, 1),
+                    "answer": text,
+                }
+            )
+            print(f"  {variant:<9} {seconds:>6.0f} s  {question[:50]}")
     retriever.close()
-    return rows
 
 
 def summarize(rows: list[dict]) -> None:
@@ -89,9 +113,5 @@ def summarize(rows: list[dict]) -> None:
 
 
 if __name__ == "__main__":
-    results = evaluate()
-    with RESULTS_PATH.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=results[0].keys())
-        writer.writeheader()
-        writer.writerows(results)
-    summarize(results)
+    evaluate()
+    summarize(load_results())

@@ -216,7 +216,8 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -e ".[dev]"
 
-<span class="c"># 4. dokumenty: pliki PDF do folderu data\pdf, potem indeksowanie</span>
+<span class="c"># 4. dokumenty: skopiuj pliki PDF do data\pdf, potem indeksowanie</span>
+mkdir data\pdf
 python ingest.py
 
 <span class="c"># 5. aplikacja</span>

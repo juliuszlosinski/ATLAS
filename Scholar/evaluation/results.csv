@@ -1,0 +1,36 @@
+variant,question,correct,grounded,seconds,answer
+baseline,What are reflection tokens in Self-RAG?,True,True,85.3,"Reflection tokens in Self-RAG are special tokens used to indicate the need for retrieval and the generation quality, respectively. They are inserted into the original corpus by a trained critic model and used by the LM to reflect on its own generation process [2]."
+agent,What are reflection tokens in Self-RAG?,True,True,62.6,"Reflection tokens in Self-RAG are special tokens used to indicate the need for retrieval and the generation quality, respectively. They are inserted into the original corpus by a trained critic model and used during training to enable the LM to reflect on its own generation process. [1][2][5]"
+baseline,How does Self-RAG decide when to retrieve?,True,True,256.0,"Self-RAG decides when to retrieve based on two approaches: 
+
+1. Adaptive retrieval with a threshold: SELF-RAG dynamically decides when to retrieve text passages by predicting a ""Retrieve"" token. If the probability of generating the ""Retrieve = Yes"" token normalized over all output tokens in ""Retrieve"" surpasses a designated threshold, retrieval is triggered [2].
+
+2. Alternatively, a threshold can be set specifically [2].
+
+These methods allow Self-RAG to control the frequency of retrieval according to the task requirements, balancing between factual accuracy and creativity [1]."
+agent,How does Self-RAG decide when to retrieve?,True,True,408.3,"Self-RAG decides when to retrieve based on the prediction of a ""Retrieve"" token. If the probability of generating the ""Retrieve =Yes"" token normalized over all output tokens in ""Retrieve"" surpasses a designated threshold, retrieval is triggered [2]. Alternatively, it can dynamically decide when to retrieve by predicting the ""Retrieve"" token [1]."
+baseline,How does Corrective RAG evaluate retrieved documents?,True,True,271.7,Corrective Retrieval-Augmented Generation (CRAG) evaluates retrieved documents using a lightweight retrieval evaluator. This evaluator assesses the overall quality of retrieved documents for a query and returns a confidence degree based on which different knowledge retrieval actions can be triggered. [1][2]
+agent,How does Corrective RAG evaluate retrieved documents?,True,True,261.4,Corrective Retrieval-Augmented Generation (CRAG) evaluates retrieved documents using a lightweight retrieval evaluator. This evaluator assesses the overall quality of the retrieved documents for a given query and returns a confidence degree based on which different knowledge retrieval actions can be triggered. [1][2]
+baseline,What actions can the CRAG retrieval evaluator trigger?,True,True,245.8,"The CRAG retrieval evaluator can trigger different knowledge retrieval actions based on the confidence degree, which can be categorized as {Correct, Incorrect, Ambiguous} [1, 2, 3, 5]."
+agent,What actions can the CRAG retrieval evaluator trigger?,True,True,405.0,"The CRAG retrieval evaluator can trigger different knowledge retrieval actions based on the confidence degree it estimates. Specifically, it can trigger actions of {Correct, Incorrect, Ambiguous} [1][2][3]."
+baseline,How does ReAct combine reasoning and acting?,True,True,352.2,"ReAct combines reasoning and acting by prompting language models to generate both verbal reasoning traces and actions pertaining to a task in an interleaved manner. This allows the model to perform dynamic reasoning to create, maintain, and adjust high-level plans for acting (reason to act), while also interacting with the external environment to incorporate additional information into reasoning (act to reason) [1]."
+agent,How does ReAct combine reasoning and acting?,True,True,662.4,"ReAct combines reasoning and acting by prompting language models to generate both verbal reasoning traces and actions pertaining to a task in an interleaved manner. This allows the model to perform dynamic reasoning to create, maintain, and adjust high-level plans for acting (reason to act), while also interacting with external environments to incorporate additional information into reasoning (act to reason) [1]."
+baseline,On which tasks was ReAct evaluated?,True,True,292.3,"ReAct was evaluated on two language-based interactive decision-making tasks, ALFWorld and WebShop [1]."
+agent,On which tasks was ReAct evaluated?,True,True,341.9,"ReAct was evaluated on two language-based interactive decision-making tasks, ALFWorld and WebShop. [1]"
+baseline,What are the two main components of the RAG model?,True,True,250.4,The two main components of the RAG model are a retriever and a generator [2].
+agent,What are the two main components of the RAG model?,True,True,346.6,"The two main components of the RAG model are a retriever and a generator. Specifically:
+
+- A retriever \( p_\eta(z|x) \) with parameters \( \eta \) that returns (top-K truncated) distributions over text passages given a query \( x \) [2, 4].
+- A generator \( p_\theta(y_i|x, z, y_{1:i-1}) \) parametrized by \( \theta \) that conditions on these latent documents together with the input to generate the output [2, 3, 4]."
+baseline,What is the difference between RAG-Sequence and RAG-Token?,True,True,439.2,"The main difference between RAG-Sequence and RAG-Token models lies in how they handle the retrieval of documents during the generation process:
+
+- **RAG-Sequence Model**: Uses the same retrieved document to generate the complete sequence of tokens [2, 3].
+- **RAG-Token Model**: Can use a different latent document for each target token, allowing the generator to choose content from several documents [1, 3].
+
+These differences affect the flexibility and the way the models generate text, with RAG-Token offering more variability in document selection per token [1, 3]."
+agent,What is the difference between RAG-Sequence and RAG-Token?,True,True,467.2,"The difference between RAG-Sequence and RAG-Token lies in how they handle the retrieved documents during the generation process:
+
+- RAG-Sequence uses the same retrieved document to generate the complete sequence [2, 3].
+- RAG-Token, on the other hand, can draw a different latent document for each target token and marginalize accordingly [1, 3]."
+baseline,Which metrics does RAGAS propose?,True,True,234.6,"Ragas proposes a suite of metrics to evaluate different dimensions of RAG architectures, including faithfulness, answer relevance, and context relevance [4]."
+agent,Which metrics does RAGAS propose?,True,True,368.5,"Ragas proposes metrics to evaluate the faithfulness, answer relevance, and context relevance of RAG architectures [3]."
